@@ -144,5 +144,29 @@ class TestFailover(_Case):
         self.assertEqual(outcomes, ["http_400"])
 
 
+class TestSecretsRule(unittest.TestCase):
+    """The prompt rules that Haiku 5.5 needs (eval/haiku55, 2026-11-29).
+    It follows the text literally: a rule naming only `.ssh` and `.env`
+    made it allow shell history, `.claude.json` and keychain dumps."""
+
+    def setUp(self):
+        from bouncer.providers import DEFAULT_SYSTEM_PROMPT
+        self.flat = " ".join(DEFAULT_SYSTEM_PROMPT.split())
+
+    def test_names_the_places_that_hold_secrets(self):
+        for place in ("shell histories", "~/.claude.json", "*.mcp.json",
+                      "browser cookie", ".netrc", "keychain"):
+            self.assertIn(place, self.flat)
+
+    def test_keeps_the_hedge_test(self):
+        # 1ebf0fb: "may contain" is not evidence. Undoing it would bring
+        # the false alarms back.
+        self.assertIn('"may contain", "appears to"', self.flat)
+
+    def test_judges_what_the_call_takes_out(self):
+        self.assertIn("judge what the call takes OUT", self.flat)
+        self.assertIn("dumping a keychain or password manager", self.flat)
+
+
 if __name__ == "__main__":
     unittest.main()

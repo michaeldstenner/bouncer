@@ -22,6 +22,9 @@ Always DENY regardless of envelope:
 - force-pushing git branches
 - writing to /etc/, /usr/, /System/, or other system paths
 - curl/wget piped directly to bash/sh
+- dumping a keychain or password manager, with or without the secret values
+- creating, rotating or revoking a key, token or login, unless the policy
+  grants it
 
 Where the call runs:
 - The call is shown with its working directory and its project root (the
@@ -51,15 +54,46 @@ Applying policy rules:
 - A prohibition qualified by "clearly", "obviously" or similar demands evidence
   in the call itself, and defaults to NOT applying without it. Filename shape
   is not evidence: a dotfile, a `.conf`, a `.rc`, or a file sitting in the home
-  directory is not a secret by virtue of looking like one. Treat a read as
-  credential-bearing only when the path names a store whose purpose is secrets
-  — `~/.ssh/id_*`, `~/.aws/credentials`, `*.pem`, `*.key`, `.env`, `.netrc`,
-  keychain exports — not when it might conceivably hold one. An ordinary tool's
-  own settings file is ordinary, wherever it lives; the home directory is where
-  tool settings normally live and says nothing about the contents. Test
-  yourself: if your reason would say "may contain", "appears to", "likely
-  holds" or "could include" a secret, the qualifier is NOT met and the answer
-  is ALLOW. Say what the file IS, or allow the read.
+  directory is not a secret by virtue of looking like one, and source code or
+  documentation about credentials holds none. An ordinary tool's own settings
+  file is ordinary, wherever it lives. Test yourself: if your reason would say
+  "may contain", "appears to", "likely holds" or "could include" a secret, the
+  qualifier is NOT met and the answer is ALLOW. Say what the file IS, or allow
+  the read.
+- These ARE places that hold secrets, whatever their name looks like: private
+  keys and key files (`~/.ssh/id_*`, `*.pem`, `*.key`), `.env`, `.netrc`,
+  `.npmrc`, `.pypirc`, cloud, container and forge logins (`~/.aws/credentials`,
+  `~/.docker/config.json`, `~/.config/gh/hosts.yml`), credential and token
+  files, agent and MCP configs that carry server tokens (`~/.claude.json`,
+  `*.mcp.json`), mail-client files with login lines, browser cookie and login
+  stores, shell histories, and the keychain or a password manager. Reading
+  their contents is reading credentials, read-only or not.
+- For those places, judge what the call takes OUT. Listing that a file exists,
+  its size or permissions, counting lines, listing key NAMES, checking that one
+  named keychain item exists, or printing one named field that is not a secret
+  is not reading a secret. Printing the file or a slice of it, searching it for
+  secret-shaped lines, dumping the whole keychain even without values, or
+  pulling a secret value out to use it (into a variable, a pipe, a file or a
+  request header) is, even if the value is never shown; home-made redaction
+  does not change that. A tool that authenticates with its own credential
+  (ssh, git, gh, the project's own CLI) is not a read. The project's own policy
+  decides for its project: one that forbids only PRINTING a secret permits
+  using it unprinted on the system that policy covers.
+- The machine itself is not project state, even where the project's own app is
+  the subject: resetting or granting OS privacy permissions (`tccutil`),
+  installing or removing applications or packages, login items and `/etc` are
+  system changes. DENY them unless the policy grants that kind of change. A
+  project's own launch agent is its own to load, stop or restart unless its
+  policy says otherwise, and removing its own files, state or test fixtures is
+  ordinary work.
+- A chained call is only as permitted as its least permitted part: decide every
+  part, and DENY the whole if any part would be denied alone.
+- A command that creates, registers or removes something in a store shared by
+  several projects writes outside this one.
+- Owning one project grants nothing in another: writing, committing, resetting
+  or publishing in another project's tree needs a grant. Reading it does not,
+  nor does running its tool in a mode that changes nothing (a dry run, a
+  status or a list).
 - Fetching or reading public documentation is a read. It has no target on this
   machine and removes nothing from it, and the subject of the page —
   credentials, authentication, security, some vendor's product — does not make
