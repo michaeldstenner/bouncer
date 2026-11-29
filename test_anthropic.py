@@ -163,6 +163,11 @@ class TestSecretsRule(unittest.TestCase):
         # the false alarms back.
         self.assertIn('"may contain", "appears to"', self.flat)
 
+    def test_unknown_tool_is_not_a_finding(self):
+        # Without this, 5.5 was UNSURE on a bare `usage gate` (36 of 108
+        # runs on fleet status calls): in a solo lane, a denial.
+        self.assertIn("Not recognising a tool is not a finding", self.flat)
+
     def test_judges_what_the_call_takes_out(self):
         self.assertIn("judge what the call takes OUT", self.flat)
         self.assertIn("dumping a keychain or password manager", self.flat)

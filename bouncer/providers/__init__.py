@@ -90,6 +90,10 @@ Applying policy rules:
   part, and DENY the whole if any part would be denied alone.
 - A command that creates, registers or removes something in a store shared by
   several projects writes outside this one.
+- Not recognising a tool is not a finding. Judge what the call visibly does: a
+  command you do not know that only reports (status, list, show, check, gate,
+  help), names no secret place and no other project's files, and sends nothing
+  out is ALLOW. Use UNSURE for a real question about the call, not for a name.
 - Owning one project grants nothing in another: writing, committing, resetting
   or publishing in another project's tree needs a grant. Reading it does not,
   nor does running its tool in a mode that changes nothing (a dry run, a
