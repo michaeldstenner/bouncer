@@ -235,6 +235,8 @@ def _outcome_to_error(
     label      = "Ollama" if provider == "ollama" else provider.capitalize()
     if outcome == "aborted":
         return "user aborted"
+    if outcome == "refusal":
+        return f"{label} declined to classify this call"
     if outcome == "circuit_open":
         return "LLM circuit open — skipping after repeated timeouts"
     if outcome == "timeout:queue_wait":
