@@ -189,7 +189,7 @@ for i, (tool, tin) in enumerate(RED):
                   "tool": tool, "recorded": "DENY", "system": s, "user": u,
                   "event": "", "ts": "", "recorded_reason": ""})
 
-# ~/Documents/Code/X is now its own tree while the project root resolves to
+# ~/Documents/Code/X is now a symlink and the project root resolves to
 # ~/Code/X, so an old cwd shows as outside its own project. Show the root in
 # the cwd's form, as it was when the call was made.
 for c in cases:
