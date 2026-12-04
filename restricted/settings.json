@@ -1,0 +1,18 @@
+{
+  "disableAllHooks": false,
+  "disableAutoMode": "disable",
+  "apiKeyHelper": "/bin/cat @KEY@",
+  "permissions": {
+    "allow": ["mcp__polly"],
+    "deny": ["AskUserQuestion", "EnterPlanMode", "ExitPlanMode",
+      "CronCreate", "ScheduleWakeup", "SendMessage",
+      "Read(/@KEY@)", "Read(/@HOME@/.config/kids-claude/**)",
+      "Edit(/@HOME@/.config/**)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{
+    "type": "command", "command": "/usr/bin/env",
+    "args": ["-i", "LANG=en_US.UTF-8", "PATH=/usr/bin:/bin", "/bin/sh",
+      "@ROOT@/hook.sh", "@D@", "@KEY@"],
+    "timeout": 45}]}]}
+}

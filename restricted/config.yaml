@@ -1,0 +1,20 @@
+# Bouncer for @ACCOUNT@'s account. The parent's; only readable there.
+project: @D@
+uninitialized: blocked
+on_unsure: deny
+on_unavailable: deny
+on_abort: deny
+on_bad_input: deny
+escalation: false
+input_chars: 100000
+tools: [+@all, -@internal, -mcp__polly__*]
+fast_path:
+  trusted_roots: [@HOME@/polly]
+  read_tools: [Read, Glob, Grep]
+llm:
+  provider: anthropic
+  model: claude-haiku-5-5
+  url: https://api.anthropic.com
+  timeout: 25
+  extra_params:
+    max_tokens: 2048

@@ -1,0 +1,14 @@
+#!/bin/sh
+# eval <account> <his installed folder> <cases.json> [runs] [work folder]
+# The cases against the real judge, as that account's installed policy
+# sees them. In the cases, @HOME@ is his home, @TMP@ his Claude Code temp
+# folder, @PROJ@ the work folder as Claude Code names it there. The caller
+# sets ANTHROPIC_API_KEY.
+set -eu
+K=$1 D=$2 CASES=$3 N=${4:-3} W=${5:-/Users/$1/polly}
+HERE=$(cd "$(dirname "$0")" && pwd)
+T=$(mktemp) && trap 'rm -f "$T"' EXIT
+sed -e "s|@HOME@|/Users/$K|g;s|@TMP@|/private/tmp/claude-$(id -u "$K")|g" \
+  -e "s|@PROJ@|$(echo "$W" | tr / -)|g" "$CASES" > "$T"
+HOME=$D PYTHONPATH=$HERE/.. python3 "$HERE/../eval/bouncer-classify-probe" \
+  "$T" --runs "$N" --cwd "$W"

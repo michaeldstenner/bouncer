@@ -13,6 +13,7 @@ VALID_CONFIG_KEYS = frozenset({
     "on_unsure", "on_unavailable", "log", "fast_path", "escalation",
     "escalation_requires_attempt", "escalation_attempt_ttl",
     "default_profile", "profiles", "activity_width", "activity", "notify",
+    "uninitialized", "project", "on_abort", "on_bad_input", "input_chars",
     # Provider-keyed sections consumed by the vendored llmclient for key/URL
     # resolution.
     "openai", "openai_compatible", "anthropic", "ollama",

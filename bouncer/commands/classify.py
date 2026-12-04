@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from ..classify import run_classify
-from ..config import bypass_source
+from ..config import USER_CONFIG_FILE, bypass_source, load_yaml_config
 from ..tool_catalog import record_tool_observation
 
 
@@ -33,7 +33,10 @@ def cmd_classify(args):
         hook_input = json.load(sys.stdin)
     except Exception as e:
         print(f"bouncer classify: failed to parse stdin: {e}", file=sys.stderr)
-        sys.exit(0)  # fail open
+        # Fail open, unless the user config says `on_bad_input: deny`.
+        user = load_yaml_config(USER_CONFIG_FILE)
+        sys.exit(2 if isinstance(user, dict)
+                 and user.get("on_bad_input") == "deny" else 0)
 
     cwd        = hook_input.get("cwd", "")
     # `enabled: bypass`: as if the hook were not installed. Before anything

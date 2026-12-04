@@ -1,0 +1,73 @@
+#!/bin/sh
+# install <account> <instructions.md> <policy.md> <facts.env>
+#         [root] [home] [group] [uid]
+# Stock bouncer for a restricted macOS account, from this checkout. Run by
+# the parent; no sudo. Again after any change to it or to the files named.
+#
+# The instructions (his CLAUDE.md) and the policy are templates: install
+# fills @KEY@ from each KEY=value line of the facts file, and @HOME@ and
+# @TMP@ (his home, his Claude Code temp folder) itself.
+set -eu
+[ $# -ge 4 ] || { sed -n '2,3p' "$0" >&2; exit 1; }
+K=$1 I=$2 P=$3 F=$4
+ROOT=${5:-/Users/Shared/bouncer} HOME_=${6:-/Users/$1} G=${7:-fam-$1}
+U=${8:-$(id -u "$1")}
+HERE=$(cd "$(dirname "$0")" && pwd)
+D=$ROOT/$K KEY=$HOME_/.config/kids-claude/anthropic.key
+for f in "$I" "$P" "$F"; do [ -f "$f" ] || { echo "no file $f" >&2; exit 1; }
+done
+# The facts, as sed commands. A key is A-Z, 0-9 or _; a value has no | & \
+# or @, and may be in double quotes.
+FS=$(awk -v f="$F" '
+  /^[ \t]*(#|$)/ { next }
+  !/^[A-Z][A-Z0-9_]*=/ {
+    print f ": not KEY=value: " $0 > "/dev/stderr"; exit 1 }
+  { k = substr($0, 1, index($0, "=") - 1); v = substr($0, index($0, "=") + 1)
+    if (v ~ /^".*"$/) v = substr(v, 2, length(v) - 2)
+    if (v ~ /[|&\\@]/ || k ~ /^(ACCOUNT|D|ROOT|KEY|HOME|TMP)$/) {
+      print f ": " k ": a built-in name, or | & \\ @ in it" > "/dev/stderr"
+      exit 1 }
+    printf "s|@%s@|%s|g\n", k, v }' "$F")
+render() {
+  sed -e "s|@ACCOUNT@|$K|g;s|@D@|$D|g;s|@ROOT@|$ROOT|g;s|@KEY@|$KEY|g" \
+    -e "s|@HOME@|$HOME_|g;s|@TMP@|/private/tmp/claude-$U|g" -e "$FS" "$1"
+}
+# Every template whole before anything is written.
+for t in "$HERE/config.yaml" "$HERE/settings.json" "$P" "$I"; do
+  ! render "$t" | grep -o '@[A-Z][A-Z0-9_]*@' | sort -u |
+    sed "s|^|$t: unfilled |" | grep . >&2 || exit 1
+done
+umask 022
+for d in "$ROOT" "$D"; do   # ours or nothing: he could have made it first
+  [ ! -L "$d" ] && { mkdir "$d" 2>/dev/null || [ -O "$d" ]; } ||
+    { echo "$d is not ours; look at it first" >&2; exit 1; }
+done
+chmod 755 "$ROOT"; chgrp "$G" "$D"; chmod 750 "$D"
+rm -rf "$ROOT/code.new"; mkdir "$ROOT/code.new"
+cp -R "$HERE/../bouncer" "$HERE/../bin" "$ROOT/code.new/"
+rm -rf "$ROOT/code.old"; [ ! -d "$ROOT/code" ] || mv "$ROOT/code" \
+  "$ROOT/code.old"
+mv "$ROOT/code.new" "$ROOT/code"; rm -rf "$ROOT/code.old"
+# whole or not at all: a hook may be running
+put() { cp "$1" "$2.new"; chgrp "$G" "$2.new"; mv "$2.new" "$2"; }
+put "$HERE/hook.sh" "$ROOT/hook.sh"
+C=$D/.config/bouncer L=$D/.local/share/bouncer
+mkdir -p "$C" "$L" "$D/.bouncer"
+fill() { render "$1" > "$2.tmp"; put "$2.tmp" "$2"; rm "$2.tmp"; }
+fill "$HERE/config.yaml" "$C/config.yaml"
+fill "$P" "$C/policy.md"
+fill "$HERE/settings.json" "$D/settings.json"
+fill "$I" "$D/CLAUDE.md"
+put "$HERE/system_prompt.txt" "$C/system_prompt.txt"
+echo "enabled: true" > "$D/.bouncer/config.yaml"
+chgrp -R "$G" "$C" "$D/.bouncer" "$D/settings.json"
+chgrp "$G" "$L"
+# His to add lines to; not to read, change or remove.
+[ -f "$L/log.jsonl" ] && chflags nouappnd "$L/log.jsonl" || : > "$L/log.jsonl"
+chgrp "$G" "$L/log.jsonl"; chmod 620 "$L/log.jsonl"
+chflags uappnd "$L/log.jsonl"
+mkdir -p "$ROOT/bin"
+cp -c "$(readlink -f "$HOME/.local/bin/claude")" "$ROOT/bin/claude.new"
+chmod 755 "$ROOT/bin/claude.new"
+mv "$ROOT/bin/claude.new" "$ROOT/bin/claude"
+echo "installed for $K: $D"

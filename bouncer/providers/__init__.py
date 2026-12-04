@@ -139,7 +139,8 @@ def _load_system_prompt() -> str:
 _INPUT_CHAR_BUDGET = 2000
 
 
-def _render_tool_input(tool_input: dict) -> str:
+def _render_tool_input(tool_input: dict,
+                       budget: int = _INPUT_CHAR_BUDGET) -> str:
     file_path = tool_input.get("file_path")
     if file_path is None:
         rest = tool_input
@@ -147,9 +148,9 @@ def _render_tool_input(tool_input: dict) -> str:
         rest = {k: v for k, v in tool_input.items() if k != "file_path"}
 
     rest_json = json.dumps(rest)
-    if len(rest_json) > _INPUT_CHAR_BUDGET:
-        overflow = len(rest_json) - _INPUT_CHAR_BUDGET
-        rest_json = f"{rest_json[:_INPUT_CHAR_BUDGET]}…[+{overflow} chars truncated]"
+    if len(rest_json) > budget:
+        overflow = len(rest_json) - budget
+        rest_json = f"{rest_json[:budget]}…[+{overflow} chars truncated]"
 
     if file_path is None:
         return rest_json
@@ -170,11 +171,12 @@ def _show_path(path: Path) -> str:
 def _where(cwd: Path, shell_cwd: Path | None) -> str:
     """The Working directory / Project root header. Without it the
     classifier reads `parkify.py` or `tests/` as some other project's."""
-    from ..config import _find_bouncer_dir
+    from ..config import _find_bouncer_dir, _pinned_project
     work = Path(shell_cwd) if shell_cwd is not None else Path(cwd)
     lines = [f"Working directory: {_show_path(work)}"]
     try:
-        found = _find_bouncer_dir(Path(cwd))
+        # A pinned project's folder holds the rules, not the work.
+        found = None if _pinned_project() else _find_bouncer_dir(Path(cwd))
     except Exception:
         found = None
     if found is not None:
@@ -197,9 +199,10 @@ def _build_prompt(
     if policy_context is None:
         policy_context = _build_policy_context(cwd, config)
     command        = tool_input.get("command", "")
+    budget         = config.get("input_chars", _INPUT_CHAR_BUDGET)
     tool_desc      = (f"Tool: {tool_name}\nCommand: {command}"
                       if command
-                      else f"Tool: {tool_name}\n{_render_tool_input(tool_input)}")
+                      else f"Tool: {tool_name}\n{_render_tool_input(tool_input, budget)}")
     tool_desc      = f"{_where(cwd, shell_cwd)}\n{tool_desc}"
     system_text = "\n\n---\n\n".join([system_prompt, "Policy context:\n" + policy_context])
     return system_text, tool_desc

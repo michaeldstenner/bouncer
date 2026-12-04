@@ -53,6 +53,14 @@ CONFIG_DEFAULTS: dict = {
     # a project with `enabled: false`. `blocked`: every call is refused until
     # the user runs `bouncer init` there.
     "uninitialized": "disabled",
+    # What `bouncer abort` makes of a call being judged: allow | deny.
+    "on_abort":     "allow",
+    # A hook payload that cannot be read: allow (no answer) | deny. Read
+    # from the user config only.
+    "on_bad_input": "allow",
+    # How much of a tool's input the classifier is shown, in characters. A
+    # call with a `command` is always shown whole.
+    "input_chars":  2000,
     "escalation": True,
     "escalation_requires_attempt": True,
     "escalation_attempt_ttl":      300,
@@ -615,7 +623,18 @@ def uses_bare_all(value) -> bool:
     return False
 
 
+def _pinned_project() -> Path | None:
+    """`project: <dir>` in the USER config: every call belongs to that
+    project, wherever it runs, and no other .bouncer/ is ever read. For an
+    account whose user must not be able to add one (a kid's)."""
+    value = load_yaml_config(USER_CONFIG_FILE).get("project")
+    return Path(value) if isinstance(value, str) and value else None
+
+
 def _find_bouncer_dir(cwd: Path | None = None) -> Path | None:
+    pinned = _pinned_project()
+    if pinned is not None:
+        return pinned / PROJECT_DIR_NAME
     current = (cwd or Path.cwd()).resolve()
     home = HOME.resolve()
     while True:

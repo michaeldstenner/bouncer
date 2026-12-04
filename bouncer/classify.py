@@ -2264,7 +2264,11 @@ def run_classify(
         sys.exit(0)
 
     if ABORT_EVENT.is_set():
-        decision, reason, action = "ALLOW", "user aborted — allowing", "ALLOW"
+        if config.get("on_abort") == "deny":
+            decision, reason, action = "DENY", "aborted — refused", "DENY"
+        else:
+            decision, reason, action = ("ALLOW", "user aborted — allowing",
+                                        "ALLOW")
 
     # Why, as fields: the policy line relied on, the fact in the request that
     # triggered it, the command as the classifier saw it if that was
