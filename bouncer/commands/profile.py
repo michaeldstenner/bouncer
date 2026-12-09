@@ -78,6 +78,25 @@ def _render(state: dict, as_format: str) -> str:
 
 def cmd_profile(args):
     cwd_arg = getattr(args, "cwd", None)
+    name = getattr(args, "name", None)
+    as_format = getattr(args, "as_format", "plain")
+    if cwd_arg and name is None and as_format == "tmux":
+        # The tmux badge: also leave a cache for badge/bouncer-badge.c.
+        import contextlib
+        import io as _io
+        from .. import badge
+        buf = _io.StringIO()
+        with badge.recording() as rec, contextlib.redirect_stdout(buf):
+            _cmd_profile(args)
+        out = buf.getvalue()
+        badge.write("profile", cwd_arg, rec, out)
+        print(out, end="")
+        return
+    _cmd_profile(args)
+
+
+def _cmd_profile(args):
+    cwd_arg = getattr(args, "cwd", None)
     cwd = Path(cwd_arg) if cwd_arg else Path.cwd()
     name = getattr(args, "name", None)
     as_format = getattr(args, "as_format", "plain")

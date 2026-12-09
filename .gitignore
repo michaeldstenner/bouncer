@@ -8,3 +8,4 @@ build/
 .bouncer/
 .tp.conf
 bouncer-test/work/
+bin/bouncer-badge

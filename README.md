@@ -252,6 +252,20 @@ Green `live`, amber `solo`, and inverted amber when a `live` profile is
 degraded because the harness has no way to ask anyone. See
 [docs/configuration.md](docs/configuration.md#session-profiles-live--solo).
 
+Each of those is a Python start, run on every status refresh in every
+pane. `bouncer-badge` prints the same bytes in a few milliseconds: build it
+once with `cc -O2 -o bin/bouncer-badge badge/bouncer-badge.c`, put it on
+PATH, and use
+
+```tmux
+set -g status-right '#(bouncer-badge profile "#{pane_current_path}") #(bouncer-badge activity "#{pane_current_path}" 6)'
+```
+
+The Python commands leave a cache of what they printed and of every file
+they read; the badge prints from it while those files are unchanged, draws
+the activity strip from the log itself, and runs the Python command
+otherwise (`bouncer` must be on the same PATH).
+
 
 
 ---
