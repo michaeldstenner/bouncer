@@ -430,7 +430,7 @@ terminal output, a menu-bar app, or per-decision routing.
 |---|---|
 | `ask` | Request human approval if ASK is available; otherwise delivered outward as a deny or pass-through depending on the integration (default) |
 | `allow` | Pass through silently |
-| `deny` | Block with the LLM's reason; ASK-capable harnesses include an `# ESCALATE:` hint, while no-ASK harnesses tell the agent to find another way or suggest a policy change |
+| `deny` | Block with the LLM's reason; ASK-capable harnesses include an `# ESCALATE:` hint, while no-ASK harnesses tell the agent to take an approach that does not need the target (not the same effect another way), park the step, or suggest a policy change |
 | `abstain` | Emit no decision at all — defer to the harness's own permission flow. Not the same as `allow`: risky calls still hit the harness's own gate, where it has one |
 
 Under a profile with no ASK channel (`solo`), these are resolved through the

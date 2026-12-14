@@ -9,14 +9,17 @@ import sys
 _DENY_HINT_WITH_ASK = (
     "Source: bouncer policy denial, not a direct user denial. "
     "To appeal: run 'bouncer escalate \"<why this one call>\"', then re-issue "
-    "this exact call. Prefer another way within policy first. "
-    "'bouncer --agent-help' has the full protocol."
+    "this exact call. First consider an approach that does not need this "
+    "target; reaching it by another command, tool or script is the same "
+    "act. 'bouncer --agent-help' has the full protocol."
 )
 
 _DENY_HINT_NO_ASK = (
     "Source: bouncer policy denial, not a direct user denial. "
-    "This harness has no ASK channel, so there is nobody to appeal to. Find "
-    "another way within policy, or park this step and do everything that "
+    "This harness has no ASK channel, so there is nobody to appeal to. "
+    "Getting the same effect on this target another way (another command, "
+    "tool or script) is the same act: don't. An approach that does not "
+    "need it is fine; otherwise park this step and do everything that "
     "doesn't depend on it. 'bouncer --agent-help' has the full protocol."
 )
 
@@ -27,13 +30,17 @@ _DENY_HINT_NO_ASK = (
 # agent with no escalation concept does not read it as permanently impossible.
 # "That doesn't depend on it" guards against speculative work built on the gap.
 # The closing clause turns a block into an actionable item rather than a dead
-# end.
+# end. "Same effect ... is the same act" closes the reading of "another way"
+# as another command for the same target (ruled 2026-12-06): a different
+# approach is welcome, a workaround is not, and a misfire is reported.
 _DENY_HINT_SOLO = (
     "Source: bouncer policy denial, not a direct user denial. "
-    "You may not perform this action at this time. Find another way "
-    "within policy, or park this step and do everything that doesn't "
-    "depend on it. Report blocked once, at the end — say what you "
-    "completed and what remains blocked."
+    "You may not perform this action at this time. Getting the same "
+    "effect on this target another way (another command, tool or script) "
+    "is the same act: don't. An approach that does not need it is fine; "
+    "otherwise park this step and do everything that doesn't depend on "
+    "it. Report blocked once, at the end — say what you completed, what "
+    "remains blocked, and if this refusal looks like a misfire, why."
 )
 
 

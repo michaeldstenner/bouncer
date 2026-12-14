@@ -31,7 +31,8 @@ Some sessions can reach a human, and some cannot.
   request to the user.
 - Where none is, bouncer uses a delivered two-option workflow: ALLOW / DENY.
   The LLM may still internally return ASK, but bouncer delivers it outward as
-  a DENY with guidance to find another way or suggest a policy change.
+  a DENY with guidance to take a different approach, park the step, or
+  suggest a policy change.
 
 Whether escalation is available depends on the session. Every DENY tells you.
 Do not assume.
@@ -41,10 +42,13 @@ ESCALATE is a retry, not a shortcut. Submit normally first — most commands are
 approved without involving the user. Escalating things bouncer would allow just
 spams the user; that's the failure this gate prevents.
 
-If denied, prefer another way: a safe equivalent within policy (read with your
-editor, not `cat` in a blocked path), a narrower command, or — if it's routine
-— a policy addition (see "Suggesting a policy addition" below). Escalate only
-genuine one-offs.
+If denied, do not reach the same target another way: your editor instead of
+`cat`, a script that reads it, Edit instead of `sed` are the same act, not a
+workaround. Instead take an approach that does not need that target, a
+narrower command that stays within policy, or — if it's routine — a policy
+addition (see "Suggesting a policy addition" below). If the refusal looks
+like a misfire, say so plainly in your report. Escalate only genuine
+one-offs.
 
 For a shell command, repeat the byte-identical command with a
 `# ESCALATE: <reason>` line prepended:

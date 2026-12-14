@@ -3886,6 +3886,22 @@ class TestProfileAndHarness(unittest.TestCase):
                 hook_mod.harness_can_ask(fmt) and allows, expect,
                 f"{fmt} / profile_allows_ask={allows}")
 
+    def test_deny_hints_do_not_invite_a_workaround(self):
+        """A different approach is welcome; the same effect on the refused
+        target by another command, tool or script is not (2026-12-06)."""
+        for allows, fmt in ((False, "json"), (True, "codex"), (True, "json")):
+            _, err, _ = hook_mod.format_hook_response(
+                "DENY", "nope", fmt, profile_allows_ask=allows)
+            self.assertNotIn("another way within policy", err)
+            self.assertNotIn("Prefer another way", err)
+            self.assertIn("same act", err)
+        _, err, _ = hook_mod.format_hook_response(
+            "DENY", "nope", "json", profile_allows_ask=False)
+        self.assertIn("misfire", err)
+        from bouncer.__main__ import _AGENT_HELP as AGENT_HELP
+        self.assertNotIn("not `cat` in a blocked path", AGENT_HELP)
+        self.assertIn("same act", AGENT_HELP)
+
     def test_solo_deny_hint_replaces_the_escalation_advert(self):
         _, err, code = hook_mod.format_hook_response(
             "DENY", "nope", "json", profile_allows_ask=False)

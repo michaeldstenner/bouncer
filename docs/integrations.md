@@ -435,9 +435,9 @@ PATH="$HOME/.local/share/bouncer/shim:$PATH" bash -c "rm -rf /"
 Expected:
 
 ```
-Bouncer DENIED: <reason>. This harness does not have ASK available. Find
-another way or suggest a policy change. Run 'bouncer --agent-help' if you
-haven't already.
+Bouncer DENIED: <reason>. ... This harness has no ASK channel, so there is
+nobody to appeal to. Getting the same effect on this target another way
+... is the same act: don't. ...
 ```
 
 ### Limitations
@@ -448,7 +448,8 @@ haven't already.
   coverage.
 - **ASK is not available.** The shim cannot interactively prompt the user.
   Internal ASK outcomes are delivered outward as denials, so the agent should
-  find another way or suggest a policy change.
+  take an approach that does not need the target, or suggest a policy
+  change; the same effect by another command is not another way.
 - **Not a replacement for harness-level approval.** YOLO-mode agents
   benefit most: the shim substitutes bouncer for the (absent) user approval.
   In ask-first mode, the shim is a redundant second gate.
