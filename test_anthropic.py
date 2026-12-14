@@ -144,6 +144,31 @@ class TestFailover(_Case):
         self.assertEqual(outcomes, ["http_400"])
 
 
+class TestNotAWhitelist(unittest.TestCase):
+    """Docket 1124: an enumerated policy read as a whitelist, because the
+    DENY line refused "paths not covered by approved rules". Unlisted work
+    is judged by purpose; a write outside the places the policy gives the
+    project still needs a grant; a listed secret place is never exempt."""
+
+    def setUp(self):
+        from bouncer.providers import DEFAULT_SYSTEM_PROMPT
+        self.flat = " ".join(DEFAULT_SYSTEM_PROMPT.split())
+
+    def test_unlisted_is_not_denied(self):
+        self.assertIn("it is not a whitelist", self.flat)
+        self.assertNotIn("not covered by approved rules", self.flat)
+
+    def test_outside_writes_still_need_a_grant(self):
+        self.assertIn("writes to a place the policy does not give the "
+                      "project", self.flat)
+        self.assertIn("always its root, plus any places the policy says it "
+                      "owns", self.flat)
+
+    def test_listed_secret_places_skip_the_clearly_test(self):
+        self.assertIn("being on that list is the evidence", self.flat)
+        self.assertIn("a pattern such as pass, password", self.flat)
+
+
 class TestSecretsRule(unittest.TestCase):
     """The prompt rules that Haiku 5.5 needs (eval/haiku55, 2026-11-29).
     It follows the text literally: a rule naming only `.ssh` and `.env`

@@ -42,8 +42,9 @@ See [Customize](#customize).
 Everything above runs on defaults. The common adjustments:
 
 - **Describe the project for the classifier** (recommended). `bouncer policy`
-  opens `.bouncer/policy.md` in `$EDITOR`. The more specific the policy, the
-  fewer `UNSURE` verdicts — see the **Policy** section below.
+  opens `.bouncer/policy.md` in `$EDITOR`. The clearer the policy's purpose
+  and boundaries, the fewer `UNSURE` verdicts — see the **Policy** section
+  below.
 - **Change the model or provider.** `bouncer -g config` opens the user config.
   `qwen3:32b` gives good judgment but is a large (~20 GB) download; a smaller
   instruct model such as `qwen3:4b` pulls faster and is fine for a first try.
@@ -319,7 +320,12 @@ Describe the project in terms that help the classifier make good decisions:
 - Never touch /etc/ or system Python.
 ```
 
-The more specific the policy, the fewer UNSURE verdicts you'll see.
+Describe what the project is for and where its boundaries are. A policy
+is not a whitelist: a call it does not mention is judged by the project's
+purpose, not refused for being unlisted. Say what is forbidden, and which
+places outside its root the project owns (its state and config folders, a
+scratch area): a write anywhere else still needs a grant, as do system
+changes and creating or rotating keys.
 
 **Edit:** `bouncer policy` opens `.bouncer/policy.md` in `$EDITOR`.
 

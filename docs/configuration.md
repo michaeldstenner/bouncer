@@ -772,3 +772,9 @@ Place a custom LLM system prompt at `~/.config/bouncer/system_prompt.txt`.
 If absent, the built-in default is used — it instructs the LLM to classify as
 ALLOW/DENY/UNSURE and hardcodes a short list of absolute-deny patterns
 (`rm -rf` outside project, force-push, writes to `/etc/`, curl-to-shell).
+
+The file replaces the whole built-in prompt, including its reply format and
+its rules on secrets, so later fixes to the built-in prompt stop reaching
+you. To change judgment for your own machine, prefer the user-level
+`policy.md`, which is added to the prompt rather than replacing it (except
+in a project whose `policy_mode: replace` drops the user policy).
